@@ -1,9 +1,20 @@
 {
- "updated": "2026-11-30 02:58",
+ "updated": "2026-11-30 04:26",
  "limit": 7500,
  "currency": "TWD",
  "weekends": 57,
  "results": [
+  {
+   "dest": "PVG",
+   "country": "CN",
+   "price": 6628,
+   "dep": "2027-04-02 18:15",
+   "ret": "2027-04-04 ",
+   "airline": "Spring",
+   "flight": "Spring",
+   "link": "https://www.google.com/travel/flights?q=Flights%20to%20PVG%20from%20KHH%20on%202027-04-02%20through%202027-04-04%20nonstop&curr=TWD&hl=zh-TW",
+   "source": "google"
+  },
   {
    "dest": "OKA",
    "country": "JP",
@@ -41,28 +52,6 @@
    "dest": "PVG",
    "country": "CN",
    "price": 7123,
-   "dep": "2027-05-21 18:15",
-   "ret": "2027-05-23 ",
-   "airline": "Spring",
-   "flight": "Spring",
-   "link": "https://www.google.com/travel/flights?q=Flights%20to%20PVG%20from%20KHH%20on%202027-05-21%20through%202027-05-23%20nonstop&curr=TWD&hl=zh-TW",
-   "source": "google"
-  },
-  {
-   "dest": "PVG",
-   "country": "CN",
-   "price": 7123,
-   "dep": "2027-05-28 18:15",
-   "ret": "2027-05-30 ",
-   "airline": "Spring",
-   "flight": "Spring",
-   "link": "https://www.google.com/travel/flights?q=Flights%20to%20PVG%20from%20KHH%20on%202027-05-28%20through%202027-05-30%20nonstop&curr=TWD&hl=zh-TW",
-   "source": "google"
-  },
-  {
-   "dest": "PVG",
-   "country": "CN",
-   "price": 7123,
    "dep": "2027-06-04 18:15",
    "ret": "2027-06-06 ",
    "airline": "Spring",
@@ -73,45 +62,34 @@
   {
    "dest": "PVG",
    "country": "CN",
-   "price": 7123,
-   "dep": "2027-06-11 18:15",
-   "ret": "2027-06-13 ",
+   "price": 7156,
+   "dep": "2026-12-11 18:15",
+   "ret": "2026-12-13 ",
    "airline": "Spring",
    "flight": "Spring",
-   "link": "https://www.google.com/travel/flights?q=Flights%20to%20PVG%20from%20KHH%20on%202027-06-11%20through%202027-06-13%20nonstop&curr=TWD&hl=zh-TW",
-   "source": "google"
-  },
-  {
-   "dest": "PVG",
-   "country": "CN",
-   "price": 7123,
-   "dep": "2027-09-10 18:15",
-   "ret": "2027-09-12 ",
-   "airline": "Spring",
-   "flight": "Spring",
-   "link": "https://www.google.com/travel/flights?q=Flights%20to%20PVG%20from%20KHH%20on%202027-09-10%20through%202027-09-12%20nonstop&curr=TWD&hl=zh-TW",
+   "link": "https://www.google.com/travel/flights?q=Flights%20to%20PVG%20from%20KHH%20on%202026-12-11%20through%202026-12-13%20nonstop&curr=TWD&hl=zh-TW",
    "source": "google"
   },
   {
    "dest": "ICN",
    "country": "KR",
    "price": 7156,
-   "dep": "2027-05-14 16:10",
-   "ret": "2027-05-16 ",
+   "dep": "2027-05-21 16:10",
+   "ret": "2027-05-23 ",
    "airline": "Trinity Airways",
    "flight": "Trinity Airways",
-   "link": "https://www.google.com/travel/flights?q=Flights%20to%20ICN%20from%20KHH%20on%202027-05-14%20through%202027-05-16%20nonstop&curr=TWD&hl=zh-TW",
+   "link": "https://www.google.com/travel/flights?q=Flights%20to%20ICN%20from%20KHH%20on%202027-05-21%20through%202027-05-23%20nonstop&curr=TWD&hl=zh-TW",
    "source": "google"
   },
   {
-   "dest": "OKA",
-   "country": "JP",
-   "price": 7420,
-   "dep": "2027-02-19 14:35",
-   "ret": "2027-02-21 ",
-   "airline": "Jetstar",
-   "flight": "Jetstar",
-   "link": "https://www.google.com/travel/flights?q=Flights%20to%20OKA%20from%20KHH%20on%202027-02-19%20through%202027-02-21%20nonstop&curr=TWD&hl=zh-TW",
+   "dest": "ICN",
+   "country": "KR",
+   "price": 7156,
+   "dep": "2027-05-28 16:10",
+   "ret": "2027-05-30 ",
+   "airline": "Trinity Airways",
+   "flight": "Trinity Airways",
+   "link": "https://www.google.com/travel/flights?q=Flights%20to%20ICN%20from%20KHH%20on%202027-05-28%20through%202027-05-30%20nonstop&curr=TWD&hl=zh-TW",
    "source": "google"
   }
  ]
