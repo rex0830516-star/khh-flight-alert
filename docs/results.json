@@ -1,8 +1,38 @@
 {
- "updated": "2026-11-30 19:19",
+ "updated": "2026-11-30 20:51",
  "limit": 7500,
  "currency": "TWD",
  "weekends": 57,
+ "config": {
+  "origin": "KHH",
+  "destinations": [
+   "NRT",
+   "HND",
+   "KIX",
+   "NGO",
+   "FUK",
+   "OKA",
+   "CTS",
+   "KMJ",
+   "ICN",
+   "GMP",
+   "PUS",
+   "TAE",
+   "CJU",
+   "PVG",
+   "SZX",
+   "XMN",
+   "HGH",
+   "NGB",
+   "BKK",
+   "DMK",
+   "CNX"
+  ],
+  "depart_weekday": 4,
+  "return_weekday": 6,
+  "price_limit": 7500,
+  "end_date": "2027-12-31"
+ },
  "results": [
   {
    "dest": "PVG",
