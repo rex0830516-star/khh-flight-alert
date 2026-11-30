@@ -3,69 +3,286 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KHH 週末直航特價</title>
+<title>直航特價機票監控</title>
 <style>
-  :root{--bg:#f6f7f9;--card:#fff;--ink:#1b1f24;--mute:#6b7280;--line:#e5e7eb;--accent:#0b7a5a;--chip:#eef2f6}
-  @media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1a1f25;--ink:#e8eaed;--mute:#9aa3ad;--line:#2a3038;--accent:#3ccf9a;--chip:#232a32}}
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1b1f24;--mute:#6b7280;--line:#e5e7eb;--accent:#0b7a5a;--chip:#eef2f6;--warn:#b45309;--err:#b91c1c;--btn:#1b1f24;--btnInk:#fff}
+  @media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1a1f25;--ink:#e8eaed;--mute:#9aa3ad;--line:#2a3038;--accent:#3ccf9a;--chip:#232a32;--warn:#f59e0b;--err:#f87171;--btn:#e8eaed;--btnInk:#111418}}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
-  header{padding:20px 16px 8px;max-width:640px;margin:auto}
-  h1{font-size:20px;margin:0 0 4px}
+  .wrap{max-width:640px;margin:auto;padding:0 16px}
+  header{padding:20px 0 4px}
+  h1{font-size:20px;margin:0 0 2px}
   .meta{color:var(--mute);font-size:13px}
-  .bar{display:flex;gap:8px;flex-wrap:wrap;padding:8px 16px;max-width:640px;margin:auto;position:sticky;top:0;background:var(--bg);z-index:1}
-  .bar button,.bar select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px}
-  .bar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-  main{max-width:640px;margin:auto;padding:8px 16px 40px}
+  .tabs{display:flex;gap:4px;margin:12px 0 4px;border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);padding:10px;font-size:15px;font-weight:600}
+  .tabs button.on{color:var(--ink);border-color:var(--ink)}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;position:sticky;top:0;background:var(--bg);z-index:1}
+  .pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px}
+  .pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   .card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
-  .top{display:flex;justify-content:space-between;align-items:baseline}
+  .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
   .route{font-size:18px;font-weight:600}
-  .price{font-size:20px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+  .price{font-size:20px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
   .row{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
   .tag{display:inline-block;background:var(--chip);border-radius:6px;padding:0 6px;font-size:12px;margin-left:6px;color:var(--mute)}
   .empty{text-align:center;color:var(--mute);padding:48px 0}
+  .note{background:var(--chip);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mute);margin:10px 0}
+  .note.warn{color:var(--warn)} .note.err{color:var(--err)} .note.ok{color:var(--accent)}
+  section.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+  section.panel h2{font-size:15px;margin:0 0 10px}
+  label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+  select,input[type=number],input[type=date],input[type=password],input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:15px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grp{margin:10px 0 4px;display:flex;justify-content:space-between;align-items:center}
+  .grp b{font-size:14px}
+  .grp a{font-size:13px;color:var(--mute);cursor:pointer;margin-left:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips label{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:13px;cursor:pointer;user-select:none}
+  .chips input{display:none}
+  .chips label.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .main-btn{width:100%;padding:13px;border:0;border-radius:12px;background:var(--btn);color:var(--btnInk);font-size:16px;font-weight:700;margin-top:6px}
+  .main-btn:disabled{opacity:.5}
+  .small{font-size:12px;color:var(--mute)}
+  .chk{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px}
+  a{color:inherit}
+  footer{height:40px}
 </style>
 </head>
 <body>
-<header>
-  <h1>KHH 週末直航特價 ✈️</h1>
-  <div class="meta" id="meta">載入中…</div>
-</header>
-<div class="bar">
-  <button data-c="" class="on">全部</button>
-  <button data-c="JP">日本</button>
-  <button data-c="KR">韓國</button>
-  <button data-c="CN">中國</button>
-  <select id="sort"><option value="price">價格低→高</option><option value="date">日期近→遠</option></select>
+<div class="wrap">
+  <header>
+    <h1 id="title">直航特價機票 ✈️</h1>
+    <div class="meta" id="meta">載入中…</div>
+  </header>
+  <div class="tabs">
+    <button id="tabR" class="on">結果</button>
+    <button id="tabS">設定</button>
+  </div>
+
+  <!-- 結果 -->
+  <div id="viewR">
+    <div id="stale"></div>
+    <div class="bar" id="filters"></div>
+    <div id="list"></div>
+  </div>
+
+  <!-- 設定 -->
+  <div id="viewS" hidden>
+    <section class="panel">
+      <h2>航線</h2>
+      <label class="f">出發機場（去程從這裡起飛、回程降落這裡）</label>
+      <select id="origin"></select>
+      <div id="dests"></div>
+    </section>
+
+    <section class="panel">
+      <h2>日期與價格</h2>
+      <div class="two">
+        <div><label class="f">去程：每週</label><select id="depWd"></select></div>
+        <div><label class="f">回程：同趟的</label><select id="retWd"></select></div>
+      </div>
+      <div class="small" id="stay"></div>
+      <div class="two">
+        <div><label class="f">來回價格上限（TWD）</label><input id="price" type="number" min="1000" step="100" inputmode="numeric"></div>
+        <div><label class="f">監控到（最後一趟去程）</label><input id="end" type="date"></div>
+      </div>
+      <div id="estimate" class="note"></div>
+    </section>
+
+    <section class="panel">
+      <h2>儲存到 GitHub</h2>
+      <label class="f">GitHub Token（只存在這台裝置的瀏覽器）</label>
+      <input id="token" type="password" placeholder="github_pat_…" autocomplete="off">
+      <div class="small">還沒有？看 README 的「建立網頁設定用 Token」。Token 只需要這個 repo 的 Contents 與 Actions 讀寫權限。</div>
+      <label class="chk"><input type="checkbox" id="remember" checked> 記住 Token</label>
+      <label class="chk"><input type="checkbox" id="rerun" checked> 儲存後立即重新掃描</label>
+      <button class="main-btn" id="save">儲存設定</button>
+      <div id="saveMsg"></div>
+    </section>
+  </div>
+  <footer></footer>
 </div>
-<main id="list"></main>
+
 <script>
-const NAMES={JP:"日本",KR:"韓國",CN:"中國"};
-let data={results:[]},country="",sort="price";
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function render(){
-  let rows=data.results.filter(r=>!country||r.country===country);
-  rows.sort(sort==="price"?(a,b)=>a.price-b.price:(a,b)=>a.dep.localeCompare(b.dep));
-  const list=document.getElementById("list");
-  if(!rows.length){list.innerHTML='<div class="empty">目前沒有符合條件的票</div>';return}
-  list.innerHTML=rows.map(r=>`
-    <a class="card" href="${esc(r.link)}" target="_blank" rel="noopener">
-      <div class="top"><span class="route">KHH ⇄ ${esc(r.dest)}<span class="tag">${esc(NAMES[r.country]||r.country)}</span></span>
-      <span class="price">${r.price.toLocaleString()}</span></div>
-      <div class="row">去 ${esc(r.dep)}（五）· ${esc(r.flight)}</div>
-      <div class="row">回 ${esc(r.ret)}（日）<span class="tag">${r.source==="google"?"Google Flights":"Aviasales"}</span></div>
+const WD = ["週一","週二","週三","週四","週五","週六","週日"];
+const ORIGINS = {KHH:"高雄 KHH",TPE:"桃園 TPE",TSA:"台北松山 TSA",RMQ:"台中 RMQ",TNN:"台南 TNN",KNH:"金門 KNH",MZG:"澎湖 MZG"};
+const AIRPORTS = {
+  JP:{name:"日本",list:{NRT:"東京成田",HND:"東京羽田",KIX:"大阪關西",NGO:"名古屋",FUK:"福岡",OKA:"沖繩那霸",CTS:"札幌",KMJ:"熊本",KOJ:"鹿兒島",SDJ:"仙台",HIJ:"廣島",OKJ:"岡山",TAK:"高松",MYJ:"松山",KMQ:"小松",IBR:"茨城",ISG:"石垣",AOJ:"青森",HKD:"函館",AXT:"秋田",FSZ:"靜岡",UBJ:"山口宇部",KIJ:"新潟",MMY:"宮古"}},
+  KR:{name:"韓國",list:{ICN:"首爾仁川",GMP:"首爾金浦",PUS:"釜山",TAE:"大邱",CJU:"濟州",CJJ:"清州",MWX:"務安"}},
+  CN:{name:"中國",list:{PVG:"上海浦東",SHA:"上海虹橋",PEK:"北京首都",PKX:"北京大興",CAN:"廣州",SZX:"深圳",XMN:"廈門",HGH:"杭州",NKG:"南京",FOC:"福州",CTU:"成都天府",CKG:"重慶",WUH:"武漢",TSN:"天津",TAO:"青島",NGB:"寧波",CSX:"長沙",KMG:"昆明",XIY:"西安",WNZ:"溫州",CGO:"鄭州",HFE:"合肥",SYX:"三亞",HAK:"海口",DLC:"大連",SHE:"瀋陽",JJN:"泉州"}},
+  TH:{name:"泰國",list:{BKK:"曼谷蘇凡納布",DMK:"曼谷廊曼",CNX:"清邁",HKT:"普吉",USM:"蘇美島",KBV:"喀比",UTP:"芭達雅",CEI:"清萊"}}
+};
+const NAME = {}; const COUNTRY = {};
+for (const [c,g] of Object.entries(AIRPORTS)) for (const [k,v] of Object.entries(g.list)) {NAME[k]=v; COUNTRY[k]=c;}
+const SEC_PER_QUERY = 6, BUDGET_MIN = 150;
+
+// repo 位置：從 GitHub Pages 網址自動判斷
+const h = location.hostname.endsWith(".github.io") ? location.hostname.split(".")[0] : "rex0830516-star";
+const r = location.hostname.endsWith(".github.io") ? (location.pathname.split("/")[1] || "khh-flight-alert") : "khh-flight-alert";
+const API = `https://api.github.com/repos/${h}/${r}`;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const b64dec = s => decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
+const b64enc = s => btoa(unescape(encodeURIComponent(s)));
+const store = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+
+let data = {results:[]}, cfg = null, cfgSha = null, filterC = "", sortBy = "price";
+const DEFAULT_CFG = {origin:"KHH",destinations:["NRT","HND","KIX","FUK","OKA","NGO","KMJ","CTS","ICN","PUS","TAE","PVG","XMN","SZX","CAN","HGH","NKG"],depart_weekday:4,return_weekday:6,price_limit:7500,end_date:"2027-12-31"};
+
+// ---------- 分頁 ----------
+function tab(which){
+  $("tabR").classList.toggle("on", which==="R"); $("tabS").classList.toggle("on", which==="S");
+  $("viewR").hidden = which!=="R"; $("viewS").hidden = which!=="S";
+}
+$("tabR").onclick = ()=>tab("R"); $("tabS").onclick = ()=>tab("S");
+
+// ---------- 結果 ----------
+function wdOf(dateStr){ const d=new Date(dateStr.slice(0,10)+"T00:00:00"); return WD[(d.getDay()+6)%7]; }
+function renderFilters(){
+  const cs = [...new Set(data.results.map(x=>x.country||COUNTRY[x.dest]).filter(Boolean))];
+  const names = {JP:"日本",KR:"韓國",CN:"中國",TH:"泰國"};
+  $("filters").innerHTML = [`<button class="pill ${filterC===""?"on":""}" data-c="">全部</button>`]
+    .concat(cs.map(c=>`<button class="pill ${filterC===c?"on":""}" data-c="${c}">${names[c]||c}</button>`))
+    .concat([`<select class="pill" id="sort"><option value="price">價格低→高</option><option value="date">日期近→遠</option></select>`]).join("");
+  $("filters").querySelectorAll("button").forEach(b=>b.onclick=()=>{filterC=b.dataset.c;renderFilters();renderList();});
+  $("sort").value=sortBy; $("sort").onchange=e=>{sortBy=e.target.value;renderList();};
+}
+function renderList(){
+  let rows = data.results.filter(x=>!filterC||(x.country||COUNTRY[x.dest])===filterC);
+  rows.sort(sortBy==="price"?(a,b)=>a.price-b.price:(a,b)=>a.dep.localeCompare(b.dep));
+  if(!rows.length){$("list").innerHTML='<div class="empty">目前沒有符合條件的票</div>';return}
+  $("list").innerHTML = rows.map(x=>`
+    <a class="card" href="${esc(x.link)}" target="_blank" rel="noopener">
+      <div class="top"><span class="route">${esc(x.origin||"KHH")} ⇄ ${esc(x.dest)} <span class="tag">${esc(NAME[x.dest]||x.dest)}</span></span>
+      <span class="price">${Number(x.price).toLocaleString()}</span></div>
+      <div class="row">去 ${esc(x.dep)}（${wdOf(x.dep)}）${x.flight?"· "+esc(x.flight):""}</div>
+      <div class="row">回 ${esc(x.ret.trim())}（${wdOf(x.ret)}）<span class="tag">${x.source==="google"?"Google Flights":"Aviasales"}</span></div>
     </a>`).join("");
 }
-document.querySelectorAll(".bar button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll(".bar button").forEach(x=>x.classList.remove("on"));
-  b.classList.add("on");country=b.dataset.c;render();
+function sameCfg(a,b){
+  if(!a||!b) return true;
+  return a.origin===b.origin && a.depart_weekday===b.depart_weekday && a.return_weekday===b.return_weekday
+    && a.price_limit===b.price_limit && [...a.destinations].sort().join()===[...b.destinations].sort().join();
+}
+function renderHeader(){
+  const c = data.config || cfg || DEFAULT_CFG;
+  $("title").textContent = `${c.origin} 出發 · ${WD[c.depart_weekday]}去${WD[c.return_weekday]}回 ✈️`;
+  $("meta").textContent = data.updated
+    ? `來回 < ${Number(c.price_limit).toLocaleString()} TWD・${c.destinations.length} 個目的地・共 ${data.results.length} 筆・更新於 ${data.updated}`
+    : "尚無資料，請等第一次掃描完成";
+  $("stale").innerHTML = (cfg && data.config && !sameCfg(cfg, data.config))
+    ? '<div class="note warn">設定已更新，新的掃描完成前，這裡顯示的仍是舊設定的結果。</div>' : "";
+}
+
+// ---------- 設定 ----------
+function buildForm(){
+  $("origin").innerHTML = Object.entries(ORIGINS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+  $("depWd").innerHTML = $("retWd").innerHTML = WD.map((w,i)=>`<option value="${i}">${w}</option>`).join("");
+  $("dests").innerHTML = Object.entries(AIRPORTS).map(([c,g])=>`
+    <div class="grp"><b>${g.name}</b><span><a data-all="${c}">全選</a><a data-none="${c}">全不選</a></span></div>
+    <div class="chips">${Object.entries(g.list).map(([k,v])=>`<label data-k="${k}"><input type="checkbox" value="${k}">${v} ${k}</label>`).join("")}</div>`).join("");
+  $("dests").querySelectorAll("label").forEach(l=>l.onclick=e=>{e.preventDefault();const i=l.querySelector("input");i.checked=!i.checked;l.classList.toggle("on",i.checked);estimate();});
+  $("dests").querySelectorAll("a[data-all],a[data-none]").forEach(a=>a.onclick=()=>{
+    const c=a.dataset.all||a.dataset.none, on=!!a.dataset.all;
+    $("dests").querySelectorAll("label").forEach(l=>{if(COUNTRY[l.dataset.k]===c){l.querySelector("input").checked=on;l.classList.toggle("on",on);}});
+    estimate();
+  });
+  ["depWd","retWd","end","price","origin"].forEach(id=>$(id).addEventListener("input",estimate));
+  const t = store.get("gh_token"); if(t) $("token").value=t;
+}
+function fillForm(c){
+  $("origin").value=c.origin; $("depWd").value=c.depart_weekday; $("retWd").value=c.return_weekday;
+  $("price").value=c.price_limit; $("end").value=c.end_date;
+  const set=new Set(c.destinations);
+  $("dests").querySelectorAll("label").forEach(l=>{const on=set.has(l.dataset.k);l.querySelector("input").checked=on;l.classList.toggle("on",on);});
+  estimate();
+}
+function readForm(){
+  return {
+    origin:$("origin").value,
+    destinations:[...$("dests").querySelectorAll("input:checked")].map(i=>i.value),
+    depart_weekday:+$("depWd").value, return_weekday:+$("retWd").value,
+    price_limit:Math.round(+$("price").value), end_date:$("end").value
+  };
+}
+function trips(c){
+  const today=new Date(); today.setHours(0,0,0,0);
+  const end=new Date(c.end_date+"T00:00:00"); if(isNaN(end)) return 0;
+  const d=new Date(today); d.setDate(d.getDate()+((c.depart_weekday-((d.getDay()+6)%7))+7)%7);
+  return d>end?0:Math.floor((end-d)/864e5/7)+1;
+}
+function estimate(){
+  const c=readForm(); const gap=((c.return_weekday-c.depart_weekday)%7+7)%7||7;
+  $("stay").textContent=`${WD[c.depart_weekday]}出發、${WD[c.return_weekday]}回來，共 ${gap} 晚（${gap+1} 天）`;
+  const n=trips(c), q=n*c.destinations.length, min=Math.round(q*SEC_PER_QUERY/60);
+  const el=$("estimate");
+  if(!c.destinations.length){el.className="note err";el.textContent="請至少選一個目的地";return}
+  if(!n){el.className="note err";el.textContent="監控日期已過，請調整「監控到」";return}
+  if(min>BUDGET_MIN){
+    const weeks=Math.floor(BUDGET_MIN*60/SEC_PER_QUERY/c.destinations.length);
+    el.className="note warn";
+    el.textContent=`${n} 趟 × ${c.destinations.length} 個機場 = 約 ${q} 次 Google 查詢（約 ${min} 分鐘），超過每天 ${BUDGET_MIN} 分鐘上限，Google 每天只查得到最近約 ${weeks} 週。可減少機場或縮短監控期間。Aviasales 快取不受影響。`;
+  } else {
+    el.className="note";
+    el.textContent=`${n} 趟 × ${c.destinations.length} 個機場 = 約 ${q} 次 Google 查詢，每天約跑 ${min} 分鐘。`;
+  }
+}
+async function gh(path, opts={}){
+  const tok=$("token").value.trim();
+  const headers={"Accept":"application/vnd.github+json"};
+  if(tok) headers.Authorization="Bearer "+tok;
+  const res=await fetch(API+path,{...opts,headers:{...headers,...(opts.headers||{})}});
+  if(!res.ok && res.status!==204){
+    let m=""; try{m=(await res.json()).message}catch(e){}
+    throw new Error(`${res.status} ${m}`);
+  }
+  return res.status===204?null:res.json();
+}
+async function loadConfig(){
+  try{
+    const j=await gh("/contents/config.json?ref=main&t="+Date.now());
+    cfgSha=j.sha; cfg={...DEFAULT_CFG,...JSON.parse(b64dec(j.content))};
+  }catch(e){ cfg=data.config||DEFAULT_CFG; }
+  fillForm(cfg); renderHeader();
+}
+$("save").onclick = async ()=>{
+  const c=readForm(), msg=$("saveMsg");
+  const tok=$("token").value.trim();
+  if(!c.destinations.length){msg.className="note err";msg.textContent="請至少選一個目的地";return}
+  if(!(c.price_limit>0)){msg.className="note err";msg.textContent="請輸入價格上限";return}
+  if(!trips(c)){msg.className="note err";msg.textContent="監控日期已過";return}
+  if(!tok){msg.className="note err";msg.textContent="請先貼上 GitHub Token";return}
+  store.set("gh_token",$("remember").checked?tok:null);
+  $("save").disabled=true; msg.className="note"; msg.textContent="儲存中…";
+  try{
+    try{ const cur=await gh("/contents/config.json?ref=main&t="+Date.now()); cfgSha=cur.sha; }catch(e){ cfgSha=null; }
+    const body={message:"update config (web)",content:b64enc(JSON.stringify(c,null,1)+"\n"),branch:"main"};
+    if(cfgSha) body.sha=cfgSha;
+    const j=await gh("/contents/config.json",{method:"PUT",body:JSON.stringify(body)});
+    cfgSha=j.content.sha; cfg=c;
+    let extra="";
+    if($("rerun").checked){
+      for(const wf of ["flight-alert.yml","google-scan.yml"]){
+        await gh(`/actions/workflows/${wf}/dispatches`,{method:"POST",body:JSON.stringify({ref:"main"})});
+      }
+      extra="已開始重新掃描：Aviasales 約 10 分鐘、Google 約 "+Math.min(BUDGET_MIN,Math.round(trips(c)*c.destinations.length*SEC_PER_QUERY/60))+" 分鐘後更新結果。";
+    }
+    msg.className="note ok"; msg.textContent="✅ 已儲存。"+extra;
+    renderHeader();
+  }catch(e){
+    msg.className="note err";
+    msg.textContent = /401|403|Bad credentials|Resource not accessible/i.test(e.message)
+      ? "Token 無效或權限不足（需要這個 repo 的 Contents 與 Actions 讀寫權限）："+e.message
+      : "儲存失敗："+e.message;
+  }finally{ $("save").disabled=false; }
+};
+
+// ---------- 啟動 ----------
+buildForm();
+fetch("results.json?t="+Date.now()).then(r=>r.json()).then(d=>{data=d;}).catch(()=>{}).finally(()=>{
+  renderHeader(); renderFilters(); renderList(); loadConfig();
 });
-document.getElementById("sort").onchange=e=>{sort=e.target.value;render()};
-fetch("results.json?t="+Date.now()).then(r=>r.json()).then(d=>{
-  data=d;
-  document.getElementById("meta").textContent=
-    `來回 < ${d.limit.toLocaleString()} ${d.currency}・共 ${d.results.length} 筆・更新於 ${d.updated}`;
-  render();
-}).catch(()=>{document.getElementById("meta").textContent="尚無資料，請等第一次掃描完成"});
 </script>
 </body>
 </html>

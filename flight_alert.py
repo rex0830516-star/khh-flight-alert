@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """
-KHH 週末直航機票監控
-- 週五 KHH 出發 → 同週週日 返回 KHH
-- 目的地：日本 / 韓國 / 中國 任一機場
-- 直航（去回皆 0 轉機）
-- 來回總價 < 門檻（預設 7500 TWD）→ Telegram 通知
+直航來回機票監控
+- 出發機場、目的地機場、去程星期幾、回程星期幾、價格門檻、監控截止日
+  全部由 config.json 設定（可在 GitHub Pages 網頁的「設定」分頁修改）
+- 直航（去回皆 0 轉機），來回總價 < 門檻 → Telegram 通知
 
 兩種資料來源（可分開排程）：
   python flight_alert.py              → Travelpayouts（Aviasales 快取，快、免費）
@@ -21,33 +20,50 @@ import time
 import urllib.parse
 import urllib.request
 
-# ---------- 設定（可用環境變數覆蓋） ----------
+# ---------- 設定：config.json 優先，其次環境變數，最後預設值 ----------
 TP_TOKEN = os.environ.get("TP_TOKEN", "")
 TG_BOT_TOKEN = os.environ.get("TG_BOT_TOKEN", "")
 TG_CHAT_ID = os.environ.get("TG_CHAT_ID", "")
 
-ORIGIN = os.environ.get("ORIGIN", "KHH")
-PRICE_LIMIT = int(os.environ.get("PRICE_LIMIT", "7500"))
+CONFIG_FILE = os.environ.get("CONFIG_FILE", "config.json")
+
+
+def _load_config():
+    try:
+        with open(CONFIG_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+CFG = _load_config()
+
+
+def cfg(key, env, default):
+    v = CFG.get(key)
+    if v not in (None, "", []):
+        return v
+    return os.environ.get(env, default)
+
+
+DEFAULT_DESTS = "NRT,HND,KIX,FUK,OKA,NGO,KMJ,CTS,ICN,PUS,TAE,PVG,XMN,SZX,CAN,HGH,NKG"
+ORIGIN = str(cfg("origin", "ORIGIN", "KHH")).upper()
+PRICE_LIMIT = int(cfg("price_limit", "PRICE_LIMIT", "7500"))
+END_DATE = dt.date.fromisoformat(str(cfg("end_date", "END_DATE", "2027-12-31")))
+DEP_WD = int(cfg("depart_weekday", "DEPART_WEEKDAY", "4"))   # 0=週一 … 4=週五 … 6=週日
+RET_WD = int(cfg("return_weekday", "RETURN_WEEKDAY", "6"))
+_dests = cfg("destinations", "GF_DESTINATIONS", DEFAULT_DESTS)
+SELECTED = [x.strip().upper() for x in (_dests if isinstance(_dests, list) else str(_dests).split(","))
+            if x.strip()]
+SELECTED_SET = set(SELECTED)
+DESTINATIONS = SELECTED      # Travelpayouts：逐一查詢這些目的地（另加一次不指定目的地的全面查詢）
+GF_DESTINATIONS = SELECTED   # Google Flights：每個目的地 × 每趟日期 = 1 次查詢
+
 CURRENCY = "twd"
-END_DATE = dt.date.fromisoformat(os.environ.get("END_DATE", "2027-12-31"))
-COUNTRIES = set(os.environ.get("COUNTRIES", "JP,KR,CN").split(","))
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
 STATE_FILE = os.environ.get("STATE_FILE", "sent.json")
 RESULTS_FILE = os.environ.get("RESULTS_FILE", "docs/results.json")
-
-# Travelpayouts 掃描的航點（另外也會做「不指定目的地」的全面掃描）
-DESTINATIONS = os.environ.get(
-    "DESTINATIONS",
-    "TYO,NRT,HND,OSA,KIX,FUK,OKA,NGO,SPK,CTS,KMJ,KOJ,SDJ,HIJ,TAK,OKJ,KMQ,FSZ,IBR,"
-    "SEL,ICN,GMP,PUS,TAE,CJU,"
-    "SHA,PVG,XMN,CAN,SZX,HGH,NKG,FOC,CTU,TFU,CKG,PEK,PKX,BJS,TSN,WUH,CSX,KMG,XIY,TAO,NGB,WNZ,CGO,HFE,SYX,HAK",
-).split(",")
-
-# Google Flights 主動查詢的航點（每個航點 × 每個週末 = 1 次查詢，所以只放高雄實際有直航的）
-GF_DESTINATIONS = os.environ.get(
-    "GF_DESTINATIONS",
-    "NRT,HND,KIX,FUK,OKA,NGO,KMJ,CTS,ICN,PUS,TAE,PVG,XMN,SZX,CAN,HGH,NKG",
-).split(",")
+WD_NAMES = "一二三四五六日"
 
 GF_TIME_BUDGET_MIN = int(os.environ.get("GF_TIME_BUDGET_MIN", "150"))
 
@@ -61,6 +77,7 @@ FALLBACK_COUNTRY = {
     **{c: "KR" for c in "SEL ICN GMP PUS TAE CJU".split()},
     **{c: "CN" for c in ("SHA PVG XMN CAN SZX HGH NKG FOC CTU TFU CKG PEK PKX BJS TSN WUH CSX KMG "
                          "XIY TAO NGB WNZ CGO HFE SYX HAK").split()},
+    **{c: "TH" for c in "BKK DMK CNX HKT USM KBV UTP CEI".split()},
 }
 
 TW = dt.timezone(dt.timedelta(hours=8))
@@ -95,11 +112,12 @@ def load_country_map():
 
 
 def weekends(start, end):
-    """回傳 [(週五, 週日)]，週五 >= start 且 週五 <= end。"""
-    d = start + dt.timedelta(days=(4 - start.weekday()) % 7)
+    """回傳 [(去程日, 回程日)]：去程是設定的星期幾、回程是之後第一個設定的星期幾（同一天則隔週）。"""
+    gap = (RET_WD - DEP_WD) % 7 or 7
+    d = start + dt.timedelta(days=(DEP_WD - start.weekday()) % 7)
     out = []
     while d <= end:
-        out.append((d, d + dt.timedelta(days=2)))
+        out.append((d, d + dt.timedelta(days=gap)))
         d += dt.timedelta(days=7)
     return out
 
@@ -124,13 +142,14 @@ def matches(t, weekend_set, country_map):
         return False
     if float(t.get("price", 1e12)) >= PRICE_LIMIT:
         return False
-    country = country_map.get(dest_of(t)) or country_map.get(t.get("destination"))
-    return country in COUNTRIES
+    if t.get("origin_airport") and t["origin_airport"] != ORIGIN:
+        return False
+    return dest_of(t) in SELECTED_SET
 
 
 def key_of(t):
     # 同一目的地＋同一週末只保留最便宜的一筆（不論哪個來源、哪家航空）
-    return f'{dest_of(t)}|{t["departure_at"][:10]}|{t["return_at"][:10]}'
+    return f'{ORIGIN}>{dest_of(t)}|{t["departure_at"][:10]}|{t["return_at"][:10]}'
 
 
 def link_of(t):
@@ -144,10 +163,12 @@ def link_of(t):
 def fmt(t):
     dep, ret = t["departure_at"], t["return_at"]
     src = "Google Flights" if t.get("source") == "google" else "Aviasales"
+    dw = WD_NAMES[dt.date.fromisoformat(dep[:10]).weekday()]
+    rw = WD_NAMES[dt.date.fromisoformat(ret[:10]).weekday()]
     return (
         f"✈️ {ORIGIN} ⇄ {dest_of(t)}  <b>{int(float(t['price'])):,} TWD</b>\n"
-        f"去 {dep[:10]}(五) {dep[11:16]}  {t.get('airline','')}{t.get('flight_number','')}\n"
-        f"回 {ret[:10]}(日) {ret[11:16]}\n"
+        f"去 {dep[:10]}({dw}) {dep[11:16]}  {t.get('airline','')}{t.get('flight_number','')}\n"
+        f"回 {ret[:10]}({rw}) {ret[11:16]}\n"
         f"來源：{src}\n"
         f'<a href="{link_of(t)}">查看 / 訂票</a>'
     )
@@ -190,13 +211,17 @@ def write_results(best, country_map, weekend_count, source, today):
         old = []
     keep = [r for r in old
             if r.get("source", "aviasales") != source
+            and r.get("origin", "KHH") == ORIGIN
+            and r["dest"] in SELECTED_SET
             and r["dep"][:10] >= today.isoformat()
+            and dt.date.fromisoformat(r["dep"][:10]).weekday() == DEP_WD
             and r["price"] < PRICE_LIMIT]
 
     rows = []
     for t in best.values():
         d = dest_of(t)
         rows.append({
+            "origin": ORIGIN,
             "dest": d,
             "country": country_map.get(d) or country_map.get(t.get("destination"), ""),
             "price": int(float(t["price"])),
@@ -211,7 +236,7 @@ def write_results(best, country_map, weekend_count, source, today):
     # 合併：同目的地同週末只留最便宜
     merged = {}
     for r in keep + rows:
-        k = f'{r["dest"]}|{r["dep"][:10]}'
+        k = f'{r.get("origin", ORIGIN)}>{r["dest"]}|{r["dep"][:10]}'
         if k not in merged or r["price"] < merged[k]["price"]:
             merged[k] = r
     out = {
@@ -219,6 +244,10 @@ def write_results(best, country_map, weekend_count, source, today):
         "limit": PRICE_LIMIT,
         "currency": "TWD",
         "weekends": weekend_count,
+        "config": {
+            "origin": ORIGIN, "destinations": SELECTED, "depart_weekday": DEP_WD,
+            "return_weekday": RET_WD, "price_limit": PRICE_LIMIT, "end_date": END_DATE.isoformat(),
+        },
         "results": sorted(merged.values(), key=lambda r: r["price"]),
     }
     os.makedirs(os.path.dirname(RESULTS_FILE) or ".", exist_ok=True)
@@ -398,7 +427,7 @@ def run(source="aviasales", tickets_fn=None, today=None, country_map=None):
     today = today or dt.datetime.now(TW).date()
     wk = weekends(today, END_DATE)
     if not wk:
-        print("監控區間已結束。")
+        print("監控區間已結束或設定無效。")
         return []
     weekend_set = set(wk)
     country_map = country_map if country_map is not None else load_country_map()
@@ -420,7 +449,10 @@ def run(source="aviasales", tickets_fn=None, today=None, country_map=None):
         prev = state.get(k)
         # 舊版紀錄的 key 多了航空公司欄位，順便相容
         if prev is None:
-            prev = min((v for kk, v in state.items() if kk.startswith(k + "|")), default=None)
+            legacy = k.split(">", 1)[1]
+            prev = state.get(legacy) if ORIGIN == "KHH" else None
+        if prev is None and ORIGIN == "KHH":
+            prev = min((v for kk, v in state.items() if kk.startswith(legacy + "|")), default=None)
         if prev is None or price < prev:
             alerts.append(t)
             state[k] = price
@@ -429,7 +461,7 @@ def run(source="aviasales", tickets_fn=None, today=None, country_map=None):
         send_telegram(fmt(t))
     save_state(state, today)
     write_results(best, country_map, len(wk), source, today)
-    print(f"[{source}] 掃描 {len(wk)} 個週末；符合 {len(best)} 筆，新通知 {len(alerts)} 筆。")
+    print(f"[{source}] {ORIGIN}⇄{len(SELECTED)}個機場，週{WD_NAMES[DEP_WD]}去週{WD_NAMES[RET_WD]}回，< {PRICE_LIMIT}；掃描 {len(wk)} 趟日期；符合 {len(best)} 筆，新通知 {len(alerts)} 筆。")
     return alerts
 
 
