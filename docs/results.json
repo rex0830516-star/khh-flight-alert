@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-04 23:11",
+ "updated": "2026-12-05 01:06",
  "limit": 7500,
  "currency": "TWD",
- "weekends": 57,
+ "weekends": 56,
  "config": {
   "origin": "KHH",
   "destinations": [
