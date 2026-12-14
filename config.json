@@ -25,6 +25,6 @@
  ],
  "depart_weekday": 4,
  "return_weekday": 6,
- "price_limit": 7500,
+ "price_limit": 8000,
  "end_date": "2027-12-31"
 }
