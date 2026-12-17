@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18 06:00",
+ "updated": "2026-12-18 07:37",
  "limit": 7500,
  "currency": "TWD",
  "weekends": 55,
@@ -33,5 +33,18 @@
   "price_limit": 7500,
   "end_date": "2027-12-31"
  },
- "results": []
+ "results": [
+  {
+   "origin": "KHH",
+   "dest": "PVG",
+   "country": "CN",
+   "price": 6157,
+   "dep": "2027-10-01 18:15",
+   "ret": "2027-10-03 ",
+   "airline": "Spring",
+   "flight": "Spring",
+   "link": "https://www.google.com/travel/flights?q=Flights%20to%20PVG%20from%20KHH%20on%202027-10-01%20through%202027-10-03%20nonstop&curr=TWD&hl=zh-TW",
+   "source": "google"
+  }
+ ]
 }
