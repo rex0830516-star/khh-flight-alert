@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02 05:17",
+ "updated": "2027-01-02 09:07",
  "limit": 7500,
  "currency": "TWD",
  "weekends": 52,
@@ -33,5 +33,18 @@
   "price_limit": 7500,
   "end_date": "2027-12-31"
  },
- "results": []
+ "results": [
+  {
+   "origin": "KHH",
+   "dest": "DMK",
+   "country": "TH",
+   "price": 6136,
+   "dep": "2027-01-08 19:05",
+   "ret": "2027-01-10 ",
+   "airline": "Thai Lion Air",
+   "flight": "Thai Lion Air",
+   "link": "https://www.google.com/travel/flights?q=Flights%20to%20DMK%20from%20KHH%20on%202027-01-08%20through%202027-01-10%20nonstop&curr=TWD&hl=zh-TW",
+   "source": "google"
+  }
+ ]
 }
